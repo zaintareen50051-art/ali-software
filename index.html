@@ -39,7 +39,28 @@
     .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px; }
     .shop-identity { display: flex; align-items: center; gap: 14px; }
     .shop-avatar { width: 64px; height: 64px; border-radius: 16px; object-fit: cover; border: 2px solid var(--accent); background: #0f172a; display: flex; align-items: center; justify-content: center; font-weight: 900; color: var(--accent); font-size: 18px; }
-    .animated-shop-name { font-size: 24px; font-weight: 900; color: #fde047; }
+
+    /* LIVE ANIMATED SHOP NAME */
+    .animated-shop-name {
+      font-size: 25px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      background: linear-gradient(90deg, #fde047 0%, #38bdf8 35%, #f59e0b 65%, #fde047 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shopNameShine 4s linear infinite, shopNamePulse 2.6s ease-in-out infinite;
+    }
+    @keyframes shopNameShine {
+      0% { background-position: 0% center; }
+      100% { background-position: 220% center; }
+    }
+    @keyframes shopNamePulse {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(234, 179, 8, 0.35)); }
+      50% { filter: drop-shadow(0 0 13px rgba(56, 189, 248, 0.55)); }
+    }
+
     .sub { color: var(--muted); font-size: 12px; }
     .status-stack { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .live-pill { background: #0f172a; border: 1px solid var(--accent); color: #fde047; padding: 6px 11px; border-radius: 10px; font-size: 12px; font-weight: 700; }
@@ -61,6 +82,21 @@
     .btn-purple { background: #a855f7; color: #fff; }
     .msg-error { background: rgba(239,68,68,0.16); border: 1px solid var(--danger); color: #fca5a5; padding: 11px; border-radius: 10px; margin-top: 10px; font-weight: 700; }
     .msg-ok { background: rgba(34,197,94,0.16); border: 1px solid var(--success); color: #86efac; padding: 11px; border-radius: 10px; margin-top: 10px; font-weight: 700; }
+    .msg-warn {
+      background: rgba(234, 179, 8, 0.14);
+      border: 1px solid rgba(234, 179, 8, 0.65);
+      color: #fde047;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
     .tab-btn { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
     .tab-btn.active { background: var(--primary); color: #04131c; border-color: var(--primary); }
@@ -218,37 +254,46 @@
 
     <div id="tabOrders">
       <div class="card">
-        <h3 id="orderFormTitle" style="margin:0;">Naya Gahak Naap / Order</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h3 id="orderFormTitle" style="margin:0;">Naya Gahak Naap / Order</h3>
+          <span class="sub" id="draftStatusLabel">Auto-Save Draft Active</span>
+        </div>
         <input type="hidden" id="editingOrderId" />
 
         <div class="section-tag">A. Gahak Ki Maloomat &amp; Kapra</div>
         <div class="grid-4">
-          <div><label>Gahak Ka Naam *</label><input id="ordCustName" placeholder="Gahak ka naam" /></div>
-          <div><label>Gahak Mobile</label><input id="ordCustPhone" placeholder="03001234567" onblur="this.value=normalizePhoneClient(this.value)" /></div>
-          <div><label>Kapray Ka Naam</label><input id="ordClothName" placeholder="Boski / Wash &amp; Wear" /></div>
-          <div><label>Kapray Ka Colour</label><input id="ordClothColor" placeholder="White / Black / Navy" /></div>
+          <div>
+            <label>Gahak Mobile *</label>
+            <input id="ordCustPhone" list="savedCustPhonesList" placeholder="03001234567" oninput="checkDuplicatePhoneAndAutoShow(this.value)" onblur="this.value=normalizePhoneClient(this.value);checkDuplicatePhoneAndAutoShow(this.value);saveOrderDraftNow();" />
+            <datalist id="savedCustPhonesList"></datalist>
+          </div>
+          <div><label>Gahak Ka Naam *</label><input id="ordCustName" placeholder="Gahak ka naam" oninput="saveOrderDraftNow()" /></div>
+          <div><label>Kapray Ka Naam</label><input id="ordClothName" placeholder="Boski / Wash &amp; Wear" oninput="saveOrderDraftNow()" /></div>
+          <div><label>Kapray Ka Colour</label><input id="ordClothColor" placeholder="White / Black / Navy" oninput="saveOrderDraftNow()" /></div>
         </div>
+
+        <div id="duplicatePhoneAlert" class="msg-warn hidden"></div>
 
         <div class="section-tag">B. Suit, Urgent Fee &amp; Payment</div>
         <div class="grid-4">
-          <div><label>Suit Qty</label><input id="ordQty" type="number" min="1" value="1" oninput="recalcOrderTotals()" /></div>
-          <div><label>Rate Per Suit (Rs)</label><input id="ordRate" type="number" min="0" value="1500" oninput="recalcOrderTotals()" /></div>
+          <div><label>Suit Qty</label><input id="ordQty" type="number" min="1" value="1" oninput="recalcOrderTotals();saveOrderDraftNow();" /></div>
+          <div><label>Rate Per Suit (Rs)</label><input id="ordRate" type="number" min="0" value="1500" oninput="recalcOrderTotals();saveOrderDraftNow();" /></div>
           <div>
             <label>Urgent Suit?</label>
-            <select id="ordUrgency" onchange="recalcOrderTotals()">
+            <select id="ordUrgency" onchange="recalcOrderTotals();saveOrderDraftNow();">
               <option value="normal">Normal</option>
               <option value="urgent">Urgent Dress</option>
             </select>
           </div>
-          <div><label>Urgent Fee (Rs)</label><input id="ordUrgentFee" type="number" min="0" value="0" oninput="recalcOrderTotals()" /></div>
+          <div><label>Urgent Fee (Rs)</label><input id="ordUrgentFee" type="number" min="0" value="0" oninput="recalcOrderTotals();saveOrderDraftNow();" /></div>
         </div>
 
         <div class="grid-4" style="margin-top:10px;">
-          <div><label>Jama / Advance (Rs)</label><input id="ordAdvance" type="number" min="0" value="0" oninput="recalcOrderTotals()" /></div>
-          <div><label>Delivery Date</label><input id="ordDeliveryDate" type="date" /></div>
+          <div><label>Jama / Advance (Rs)</label><input id="ordAdvance" type="number" min="0" value="0" oninput="recalcOrderTotals();saveOrderDraftNow();" /></div>
+          <div><label>Delivery Date</label><input id="ordDeliveryDate" type="date" onchange="saveOrderDraftNow()" /></div>
           <div>
             <label>Stage</label>
-            <select id="ordStage">
+            <select id="ordStage" onchange="saveOrderDraftNow()">
               <option value="booked">Booked</option>
               <option value="cutting">Cutting</option>
               <option value="stitching">Stitching</option>
@@ -262,35 +307,35 @@
           <div class="naap-panel">
             <div class="section-tag" style="margin-top:0;">1. Roman Urdu Naap</div>
             <div class="grid-2">
-              <div><label>Lambai</label><input id="naapLambai" /></div>
-              <div><label>Teera</label><input id="naapTeera" /></div>
-              <div><label>Bazu</label><input id="naapBazu" /></div>
-              <div><label>Chhati</label><input id="naapChhati" /></div>
-              <div><label>Kamar / Ghera</label><input id="naapGhera" /></div>
-              <div><label>Gala</label><input id="naapGala" /></div>
-              <div><label>Shalwar Lambai</label><input id="naapShalwar" /></div>
-              <div><label>Paincha</label><input id="naapPaincha" /></div>
+              <div><label>Lambai</label><input id="naapLambai" oninput="saveOrderDraftNow()" /></div>
+              <div><label>Teera</label><input id="naapTeera" oninput="saveOrderDraftNow()" /></div>
+              <div><label>Bazu</label><input id="naapBazu" oninput="saveOrderDraftNow()" /></div>
+              <div><label>Chhati</label><input id="naapChhati" oninput="saveOrderDraftNow()" /></div>
+              <div><label>Kamar / Ghera</label><input id="naapGhera" oninput="saveOrderDraftNow()" /></div>
+              <div><label>Gala</label><input id="naapGala" oninput="saveOrderDraftNow()" /></div>
+              <div><label>Shalwar Lambai</label><input id="naapShalwar" oninput="saveOrderDraftNow()" /></div>
+              <div><label>Paincha</label><input id="naapPaincha" oninput="saveOrderDraftNow()" /></div>
             </div>
           </div>
 
           <div class="naap-panel">
             <div class="section-tag urdu-tag" style="margin-top:0;">2. اردو ناپ</div>
             <div class="grid-2">
-              <div><label class="urdu-input">لمبائی</label><input class="urdu-input" id="naapUrduLambai" /></div>
-              <div><label class="urdu-input">تیرا</label><input class="urdu-input" id="naapUrduTeera" /></div>
-              <div><label class="urdu-input">بازو</label><input class="urdu-input" id="naapUrduBazu" /></div>
-              <div><label class="urdu-input">چھاتی</label><input class="urdu-input" id="naapUrduChhati" /></div>
-              <div><label class="urdu-input">گھیرا / کمر</label><input class="urdu-input" id="naapUrduGhera" /></div>
-              <div><label class="urdu-input">گلا</label><input class="urdu-input" id="naapUrduGala" /></div>
-              <div><label class="urdu-input">شلوار لمبائی</label><input class="urdu-input" id="naapUrduShalwar" /></div>
-              <div><label class="urdu-input">پائنچہ</label><input class="urdu-input" id="naapUrduPaincha" /></div>
+              <div><label class="urdu-input">لمبائی</label><input class="urdu-input" id="naapUrduLambai" oninput="saveOrderDraftNow()" /></div>
+              <div><label class="urdu-input">تیرا</label><input class="urdu-input" id="naapUrduTeera" oninput="saveOrderDraftNow()" /></div>
+              <div><label class="urdu-input">بازو</label><input class="urdu-input" id="naapUrduBazu" oninput="saveOrderDraftNow()" /></div>
+              <div><label class="urdu-input">چھاتی</label><input class="urdu-input" id="naapUrduChhati" oninput="saveOrderDraftNow()" /></div>
+              <div><label class="urdu-input">گھیرا / کمر</label><input class="urdu-input" id="naapUrduGhera" oninput="saveOrderDraftNow()" /></div>
+              <div><label class="urdu-input">گلا</label><input class="urdu-input" id="naapUrduGala" oninput="saveOrderDraftNow()" /></div>
+              <div><label class="urdu-input">شلوار لمبائی</label><input class="urdu-input" id="naapUrduShalwar" oninput="saveOrderDraftNow()" /></div>
+              <div><label class="urdu-input">پائنچہ</label><input class="urdu-input" id="naapUrduPaincha" oninput="saveOrderDraftNow()" /></div>
             </div>
           </div>
         </div>
 
         <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
           <button type="button" class="btn-success" onclick="saveOrderRecord()">Save Naap &amp; Order</button>
-          <button type="button" class="btn-ghost" onclick="clearOrderForm()">Clear Form</button>
+          <button type="button" class="btn-ghost" onclick="clearOrderForm(true)">Clear Form</button>
         </div>
       </div>
 
@@ -419,6 +464,7 @@
   let keyCountdownInterval = null;
   let activeStageFilter = "all";
   let activeLedgerOrderId = null;
+  let matchedExistingOrderForPhone = null;
   let shopConfig = { shopName: "ALI SOFTWARE", shopPhone: "", shopAddress: "", defaultRate: 1500, shopSelfie: "" };
 
   function escapeHtml(s) {
@@ -490,9 +536,225 @@
     return o;
   }
 
+  /* Mehfooz storage + automatic snapshot taake update ke baad bhi data safe rahe */
   function persistOrders() {
     if (!currentSession) return;
-    localStorage.setItem("ALI_ORD_" + currentSession.profileId, JSON.stringify(ordersCache));
+    const key = "ALI_ORD_" + currentSession.profileId;
+    const serialized = JSON.stringify(ordersCache);
+    localStorage.setItem(key, serialized);
+    localStorage.setItem("ALI_SAFE_ORD_" + currentSession.phone, serialized);
+    localStorage.setItem("ALI_SAFE_SHOP_" + currentSession.phone, JSON.stringify(shopConfig));
+    refreshPhoneDatalist();
+  }
+
+  function loadOrdersWithFallback(sess) {
+    const primaryKey = "ALI_ORD_" + sess.profileId;
+    const phoneKey = "ALI_SAFE_ORD_" + sess.phone;
+    let rawOrd = localStorage.getItem(primaryKey) || localStorage.getItem(phoneKey);
+    if (!rawOrd) {
+      // Agar kisi purane profileId format mein data para ho to phone number se dhoondein
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith("ALI_ORD_") && k.endsWith("_" + sess.phone)) {
+          rawOrd = localStorage.getItem(k);
+          break;
+        }
+      }
+    }
+    let parsedOrders = [];
+    try {
+      parsedOrders = rawOrd ? JSON.parse(rawOrd).map(ensureOrderPaymentsSynced) : [];
+    } catch (e) {
+      parsedOrders = [];
+    }
+
+    const shopKey = "ALI_SHOP_" + sess.profileId;
+    const safeShopKey = "ALI_SAFE_SHOP_" + sess.phone;
+    const rawCfg = localStorage.getItem(shopKey) || localStorage.getItem(safeShopKey);
+    if (rawCfg) {
+      try {
+        shopConfig = Object.assign({ shopName: "ALI SOFTWARE", shopPhone: "", shopAddress: "", defaultRate: 1500, shopSelfie: "" }, JSON.parse(rawCfg));
+      } catch (e) {}
+    }
+
+    ordersCache = parsedOrders;
+    if (ordersCache.length > 0) {
+      localStorage.setItem(primaryKey, JSON.stringify(ordersCache));
+      localStorage.setItem(phoneKey, JSON.stringify(ordersCache));
+    }
+  }
+
+  /* Light jaane ya page reload par naap/order form ka draft khud-ba-khud mehfooz rakhna */
+  function getDraftStorageKey() {
+    return currentSession ? ("ALI_DRAFT_" + currentSession.profileId) : null;
+  }
+
+  function saveOrderDraftNow() {
+    const k = getDraftStorageKey();
+    if (!k) return;
+    const draft = {
+      editingOrderId: document.getElementById("editingOrderId").value || "",
+      ordCustPhone: document.getElementById("ordCustPhone").value || "",
+      ordCustName: document.getElementById("ordCustName").value || "",
+      ordClothName: document.getElementById("ordClothName").value || "",
+      ordClothColor: document.getElementById("ordClothColor").value || "",
+      ordQty: document.getElementById("ordQty").value || "1",
+      ordRate: document.getElementById("ordRate").value || String(shopConfig.defaultRate || 1500),
+      ordUrgency: document.getElementById("ordUrgency").value || "normal",
+      ordUrgentFee: document.getElementById("ordUrgentFee").value || "0",
+      ordAdvance: document.getElementById("ordAdvance").value || "0",
+      ordDeliveryDate: document.getElementById("ordDeliveryDate").value || "",
+      ordStage: document.getElementById("ordStage").value || "booked",
+      naap: {
+        lambai: document.getElementById("naapLambai").value || "",
+        teera: document.getElementById("naapTeera").value || "",
+        bazu: document.getElementById("naapBazu").value || "",
+        chhati: document.getElementById("naapChhati").value || "",
+        ghera: document.getElementById("naapGhera").value || "",
+        gala: document.getElementById("naapGala").value || "",
+        shalwar: document.getElementById("naapShalwar").value || "",
+        paincha: document.getElementById("naapPaincha").value || "",
+        uLambai: document.getElementById("naapUrduLambai").value || "",
+        uTeera: document.getElementById("naapUrduTeera").value || "",
+        uBazu: document.getElementById("naapUrduBazu").value || "",
+        uChhati: document.getElementById("naapUrduChhati").value || "",
+        uGhera: document.getElementById("naapUrduGhera").value || "",
+        uGala: document.getElementById("naapUrduGala").value || "",
+        uShalwar: document.getElementById("naapUrduShalwar").value || "",
+        uPaincha: document.getElementById("naapUrduPaincha").value || ""
+      }
+    };
+    localStorage.setItem(k, JSON.stringify(draft));
+    document.getElementById("draftStatusLabel").textContent = "Auto-Saved (" + new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }) + ")";
+  }
+
+  function restoreOrderDraftIfAny() {
+    const k = getDraftStorageKey();
+    if (!k) return;
+    const raw = localStorage.getItem(k);
+    if (!raw) return;
+    try {
+      const d = JSON.parse(raw);
+      const hasContent = (d.ordCustPhone || d.ordCustName || d.ordClothName || d.ordClothColor ||
+        Object.values(d.naap || {}).some(v => String(v || "").trim() !== ""));
+      if (!hasContent) return;
+
+      document.getElementById("editingOrderId").value = d.editingOrderId || "";
+      document.getElementById("orderFormTitle").textContent = d.editingOrderId
+        ? ("Edit Order (" + (d.ordCustName || "Draft") + ")")
+        : "Naya Gahak Naap / Order (Draft Restored)";
+      document.getElementById("ordCustPhone").value = d.ordCustPhone || "";
+      document.getElementById("ordCustName").value = d.ordCustName || "";
+      document.getElementById("ordClothName").value = d.ordClothName || "";
+      document.getElementById("ordClothColor").value = d.ordClothColor || "";
+      document.getElementById("ordQty").value = d.ordQty || 1;
+      document.getElementById("ordRate").value = d.ordRate || shopConfig.defaultRate || 1500;
+      document.getElementById("ordUrgency").value = d.ordUrgency || "normal";
+      document.getElementById("ordUrgentFee").value = d.ordUrgentFee || 0;
+      document.getElementById("ordAdvance").value = d.ordAdvance || 0;
+      document.getElementById("ordDeliveryDate").value = d.ordDeliveryDate || "";
+      document.getElementById("ordStage").value = d.ordStage || "booked";
+
+      const n = d.naap || {};
+      document.getElementById("naapLambai").value = n.lambai || "";
+      document.getElementById("naapTeera").value = n.teera || "";
+      document.getElementById("naapBazu").value = n.bazu || "";
+      document.getElementById("naapChhati").value = n.chhati || "";
+      document.getElementById("naapGhera").value = n.ghera || "";
+      document.getElementById("naapGala").value = n.gala || "";
+      document.getElementById("naapShalwar").value = n.shalwar || "";
+      document.getElementById("naapPaincha").value = n.paincha || "";
+      document.getElementById("naapUrduLambai").value = n.uLambai || "";
+      document.getElementById("naapUrduTeera").value = n.uTeera || "";
+      document.getElementById("naapUrduBazu").value = n.uBazu || "";
+      document.getElementById("naapUrduChhati").value = n.uChhati || "";
+      document.getElementById("naapUrduGhera").value = n.uGhera || "";
+      document.getElementById("naapUrduGala").value = n.uGala || "";
+      document.getElementById("naapUrduShalwar").value = n.uShalwar || "";
+      document.getElementById("naapUrduPaincha").value = n.uPaincha || "";
+
+      recalcOrderTotals();
+      checkDuplicatePhoneAndAutoShow(d.ordCustPhone || "");
+      showAppMsg("Light jaane ya reload se pehle likha hua naap/draft wapas aa gaya hai!", "ok");
+    } catch (e) {}
+  }
+
+  /* Phone duplicate check + purana naap auto show */
+  function refreshPhoneDatalist() {
+    const dl = document.getElementById("savedCustPhonesList");
+    if (!dl) return;
+    const seen = new Set();
+    const opts = [];
+    ordersCache.forEach(o => {
+      const p = normalizePhoneClient(o.custPhone || "");
+      if (p && !seen.has(p)) {
+        seen.add(p);
+        opts.push(`<option value="${escapeHtml(p)}">${escapeHtml(o.custName || "")}</option>`);
+      }
+    });
+    dl.innerHTML = opts.join("");
+  }
+
+  function checkDuplicatePhoneAndAutoShow(rawPhone) {
+    const alertBox = document.getElementById("duplicatePhoneAlert");
+    const editId = document.getElementById("editingOrderId").value;
+    const norm = normalizePhoneClient(rawPhone);
+    matchedExistingOrderForPhone = null;
+
+    if (!norm || norm.length < 10) {
+      alertBox.classList.add("hidden");
+      alertBox.innerHTML = "";
+      return;
+    }
+
+    const match = ordersCache.find(o => normalizePhoneClient(o.custPhone || "") === norm && o.id !== editId);
+    if (!match) {
+      alertBox.classList.add("hidden");
+      alertBox.innerHTML = "";
+      return;
+    }
+
+    matchedExistingOrderForPhone = match;
+    const n = match.naap || {};
+    const naapPreview = `L:${n.lambai || "-"}, T:${n.teera || "-"}, B:${n.bazu || "-"}, Ch:${n.chhati || "-"}, Sh:${n.shalwar || "-"}, Pa:${n.paincha || "-"}`;
+    alertBox.classList.remove("hidden");
+    alertBox.innerHTML = `
+      <div>
+        ⚠️ Ye number (<b>${escapeHtml(norm)}</b>) pehle se list mein maujood hai: <b>${escapeHtml(match.custName)}</b> (${escapeHtml(match.orderNo)})<br>
+        <span style="font-weight:600;color:#cbd5e1;">Purana Naap: ${escapeHtml(naapPreview)}</span>
+      </div>
+      <div class="action-btns">
+        <button type="button" class="btn-gold" onclick="applyMatchedCustomerNaap()">Purana Naap Form Mein Dalein</button>
+        <button type="button" class="btn-primary" onclick="loadOrderIntoEdit('${match.id}')">Purana Order Edit Karein</button>
+      </div>
+    `;
+  }
+
+  function applyMatchedCustomerNaap() {
+    if (!matchedExistingOrderForPhone) return;
+    const o = matchedExistingOrderForPhone;
+    const n = o.naap || {};
+    if (!document.getElementById("ordCustName").value.trim()) {
+      document.getElementById("ordCustName").value = o.custName || "";
+    }
+    document.getElementById("naapLambai").value = n.lambai || "";
+    document.getElementById("naapTeera").value = n.teera || "";
+    document.getElementById("naapBazu").value = n.bazu || "";
+    document.getElementById("naapChhati").value = n.chhati || "";
+    document.getElementById("naapGhera").value = n.ghera || "";
+    document.getElementById("naapGala").value = n.gala || "";
+    document.getElementById("naapShalwar").value = n.shalwar || "";
+    document.getElementById("naapPaincha").value = n.paincha || "";
+    document.getElementById("naapUrduLambai").value = n.uLambai || "";
+    document.getElementById("naapUrduTeera").value = n.uTeera || "";
+    document.getElementById("naapUrduBazu").value = n.uBazu || "";
+    document.getElementById("naapUrduChhati").value = n.uChhati || "";
+    document.getElementById("naapUrduGhera").value = n.uGhera || "";
+    document.getElementById("naapUrduGala").value = n.uGala || "";
+    document.getElementById("naapUrduShalwar").value = n.uShalwar || "";
+    document.getElementById("naapUrduPaincha").value = n.uPaincha || "";
+    saveOrderDraftNow();
+    showAppMsg(o.custName + " ka purana naap form mein aa gaya hai!", "ok");
   }
 
   async function verifyCustomerKeyAndOpen() {
@@ -541,14 +803,8 @@
 
   function openCustomerDashboard(sess) {
     currentSession = sess;
-    try {
-      const rawOrd = localStorage.getItem("ALI_ORD_" + sess.profileId);
-      ordersCache = rawOrd ? JSON.parse(rawOrd).map(ensureOrderPaymentsSynced) : [];
-      const rawCfg = localStorage.getItem("ALI_SHOP_" + sess.profileId);
-      if (rawCfg) shopConfig = JSON.parse(rawCfg);
-    } catch (e) {
-      ordersCache = [];
-    }
+    loadOrdersWithFallback(sess);
+    refreshPhoneDatalist();
 
     document.getElementById("cfgShopName").value = shopConfig.shopName || "ALI SOFTWARE";
     document.getElementById("cfgShopPhone").value = shopConfig.shopPhone || sess.phone;
@@ -564,6 +820,7 @@
     startKeyCountdown();
     recalcOrderTotals();
     renderOrdersTable();
+    restoreOrderDraftIfAny();
   }
 
   function startKeyCountdown() {
@@ -635,8 +892,24 @@
     if (!currentSession) return;
     const name = document.getElementById("ordCustName").value.trim();
     if (!name) { showAppMsg("Gahak ka naam likhein.", "err"); return; }
-    const c = recalcOrderTotals();
+
+    const normPhone = normalizePhoneClient(document.getElementById("ordCustPhone").value);
     const editId = document.getElementById("editingOrderId").value;
+    if (normPhone && normPhone.length >= 10) {
+      const dup = ordersCache.find(x => normalizePhoneClient(x.custPhone || "") === normPhone && x.id !== editId);
+      if (dup) {
+        const goEdit = confirm(
+          "Is mobile number (" + normPhone + ") par '" + dup.custName + "' (" + dup.orderNo + ") ka record pehle se maujood hai!\n\n" +
+          "OK dabayein to puranay record ko Edit mein khol dein, ya Cancel daba kar naya alag order save karein."
+        );
+        if (goEdit) {
+          loadOrderIntoEdit(dup.id);
+          return;
+        }
+      }
+    }
+
+    const c = recalcOrderTotals();
     const existing = editId ? ordersCache.find(x => x.id === editId) : null;
 
     let paymentsList = [];
@@ -657,7 +930,6 @@
             note: "Order Edit Adjustment (+)"
           });
         } else {
-          // Agar user ne edit form mein total advance kam kiya to last payment adjust ya ledger se edit karein
           let toReduce = Math.abs(diff);
           for (let i = paymentsList.length - 1; i >= 0 && toReduce > 0; i--) {
             const take = Math.min(paymentsList[i].amount, toReduce);
@@ -682,7 +954,7 @@
       orderNo: existing ? existing.orderNo : ("A-" + (ordersCache.length + 1)),
       createdDate: existing ? existing.createdDate : new Date().toISOString().slice(0, 10),
       custName: name,
-      custPhone: normalizePhoneClient(document.getElementById("ordCustPhone").value),
+      custPhone: normPhone,
       clothName: document.getElementById("ordClothName").value.trim(),
       clothColor: document.getElementById("ordClothColor").value.trim(),
       suitQty: c.qty,
@@ -718,9 +990,9 @@
     if (editId) ordersCache = ordersCache.map(o => o.id === editId ? rec : o);
     else ordersCache.unshift(rec);
     persistOrders();
-    clearOrderForm();
+    clearOrderForm(false);
     renderOrdersTable();
-    showAppMsg("Record save ho gaya!", "ok");
+    showAppMsg("Record mehfooz taur par save ho gaya!", "ok");
   }
 
   function loadOrderIntoEdit(id) {
@@ -758,6 +1030,9 @@
     document.getElementById("naapUrduShalwar").value = n.uShalwar || "";
     document.getElementById("naapUrduPaincha").value = n.uPaincha || "";
     recalcOrderTotals();
+    checkDuplicatePhoneAndAutoShow(o.custPhone || "");
+    saveOrderDraftNow();
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function recordWasooli(id) {
@@ -944,7 +1219,7 @@
     window.open(ph ? ("https://wa.me/" + ph + "?text=" + encodeURIComponent(msg)) : ("https://wa.me/?text=" + encodeURIComponent(msg)), "_blank");
   }
 
-  function clearOrderForm() {
+  function clearOrderForm(clearDraftToo = true) {
     document.getElementById("editingOrderId").value = "";
     document.getElementById("orderFormTitle").textContent = "Naya Gahak Naap / Order";
     [
@@ -958,7 +1233,14 @@
     document.getElementById("ordUrgentFee").value = 0;
     document.getElementById("ordAdvance").value = 0;
     document.getElementById("ordStage").value = "booked";
+    document.getElementById("duplicatePhoneAlert").classList.add("hidden");
+    document.getElementById("duplicatePhoneAlert").innerHTML = "";
+    matchedExistingOrderForPhone = null;
     recalcOrderTotals();
+    if (clearDraftToo && getDraftStorageKey()) {
+      localStorage.removeItem(getDraftStorageKey());
+      document.getElementById("draftStatusLabel").textContent = "Auto-Save Draft Active";
+    }
   }
 
   function setStageFilter(f) {
@@ -1043,6 +1325,7 @@
       shopSelfie: shopConfig.shopSelfie || ""
     };
     localStorage.setItem("ALI_SHOP_" + currentSession.profileId, JSON.stringify(shopConfig));
+    localStorage.setItem("ALI_SAFE_SHOP_" + currentSession.phone, JSON.stringify(shopConfig));
     applyShopHeaderVisuals();
     showAppMsg("Shop settings save ho gayin.", "ok");
   }
@@ -1066,6 +1349,7 @@
         if (parsed.shopConfig) {
           shopConfig = parsed.shopConfig;
           localStorage.setItem("ALI_SHOP_" + currentSession.profileId, JSON.stringify(shopConfig));
+          localStorage.setItem("ALI_SAFE_SHOP_" + currentSession.phone, JSON.stringify(shopConfig));
           applyShopHeaderVisuals();
         }
         if (Array.isArray(parsed.orders)) {
