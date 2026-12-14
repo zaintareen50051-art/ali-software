@@ -20,21 +20,25 @@
     }
     .dev-logo { background: linear-gradient(135deg, #eab308, #f59e0b); color: #111827; font-weight: 900; padding: 4px 11px; border-radius: 999px; font-size: 11px; }
     .clock-pill { background: #0f172a; border: 1px solid var(--primary); color: #7dd3fc; padding: 6px 11px; border-radius: 10px; font-size: 12px; font-weight: 700; }
+
+    /* SHORT & SIMPLE LOGIN */
     .login-shell {
-      max-width: 660px; margin: 24px auto;
-      background: linear-gradient(165deg, rgba(17,24,39,0.96) 0%, rgba(10,16,30,0.98) 100%);
-      border: 1px solid rgba(234, 179, 8, 0.42); border-radius: 20px; padding: 24px;
+      max-width: 440px; margin: 28px auto;
+      background: linear-gradient(165deg, rgba(17,24,39,0.97) 0%, rgba(10,16,30,0.99) 100%);
+      border: 1px solid rgba(234, 179, 8, 0.45); border-radius: 20px; padding: 22px;
     }
-    .login-hero { display: flex; align-items: center; gap: 14px; padding-bottom: 16px; margin-bottom: 18px; border-bottom: 1px solid rgba(51, 65, 85, 0.75); }
-    .login-emblem { width: 58px; height: 58px; border-radius: 16px; background: rgba(234,179,8,0.16); border: 1.5px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 26px; }
-    .login-title { font-size: 24px; font-weight: 900; color: #fde047; }
-    .login-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
-    .mini-pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(15, 23, 42, 0.9); border: 1px solid #334155; color: #cbd5e1; }
+    .login-hero { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid rgba(51, 65, 85, 0.75); }
+    .login-emblem { width: 48px; height: 48px; border-radius: 14px; background: rgba(234,179,8,0.16); border: 1.5px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 22px; }
+    .login-title { font-size: 21px; font-weight: 900; color: #fde047; }
+    .stack-10 > div { margin-bottom: 10px; }
     .pass-wrap { position: relative; display: flex; align-items: center; }
-    .pass-wrap input { padding-right: 44px; }
-    .eye-btn { position: absolute; right: 6px; background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border); color: #fde047; padding: 5px 8px; border-radius: 7px; }
-    .btn-login-main { width: 100%; padding: 13px 16px; font-size: 15px; font-weight: 900; border-radius: 12px; background: linear-gradient(135deg, #22c55e, #16a34a); color: #041d0d; }
-    .forgot-admin-note { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: rgba(234,179,8,0.08); border: 1px dashed rgba(234,179,8,0.4); font-size: 12px; color: #fde047; text-align: center; }
+    .pass-wrap input { padding-right: 42px; }
+    .eye-btn { position: absolute; right: 6px; background: rgba(15, 23, 42, 0.9); border: 1px solid var(--border); color: #fde047; padding: 5px 8px; border-radius: 7px; }
+    .btn-login-main { width: 100%; padding: 12px 15px; font-size: 14px; font-weight: 900; border-radius: 11px; background: linear-gradient(135deg, #22c55e, #16a34a); color: #041d0d; }
+    .login-links { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; font-size: 12px; }
+    .link-btn { background: none; border: none; padding: 0; color: #7dd3fc; text-decoration: underline; cursor: pointer; font-weight: 700; }
+    .link-gold { color: #fde047; }
+
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
     .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px; }
     .shop-identity { display: flex; align-items: center; gap: 14px; }
@@ -80,8 +84,8 @@
     .btn-danger { background: var(--danger); color: #fff; } .btn-success { background: var(--success); color: #052e16; }
     .btn-whatsapp { background: #16a34a; color: #fff; } .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
     .btn-purple { background: #a855f7; color: #fff; }
-    .msg-error { background: rgba(239,68,68,0.16); border: 1px solid var(--danger); color: #fca5a5; padding: 11px; border-radius: 10px; margin-top: 10px; font-weight: 700; }
-    .msg-ok { background: rgba(34,197,94,0.16); border: 1px solid var(--success); color: #86efac; padding: 11px; border-radius: 10px; margin-top: 10px; font-weight: 700; }
+    .msg-error { background: rgba(239,68,68,0.16); border: 1px solid var(--danger); color: #fca5a5; padding: 10px 12px; border-radius: 10px; margin-top: 10px; font-weight: 700; font-size: 12px; }
+    .msg-ok { background: rgba(34,197,94,0.16); border: 1px solid var(--success); color: #86efac; padding: 10px 12px; border-radius: 10px; margin-top: 10px; font-weight: 700; font-size: 12px; }
     .msg-warn {
       background: rgba(234, 179, 8, 0.14);
       border: 1px solid rgba(234, 179, 8, 0.65);
@@ -113,7 +117,7 @@
     .badge-cyan { background: rgba(14,165,233,0.2); color: #7dd3fc; }
     .action-btns { display: flex; gap: 4px; flex-wrap: wrap; }
 
-    /* KHAATA LEDGER MODAL */
+    /* MODALS (KHAATA & PASSWORD RECOVERY) */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85);
       display: flex; align-items: center; justify-content: center;
@@ -124,6 +128,7 @@
       background: #0f172a; border: 1.5px solid var(--accent);
       border-radius: 16px; padding: 18px;
     }
+    .modal-small { max-width: 450px; }
     .ledger-summary-strip {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
       gap: 8px; margin: 12px 0;
@@ -145,51 +150,50 @@
     <div id="globalLiveClock" class="clock-pill">Date &amp; Time: Loading...</div>
   </div>
 
-  <!-- CUSTOMER LOGIN ONLY (NO ADMIN PANEL HERE) -->
+  <!-- SHORT 2-STEP LOGIN (PEHLE LOGIN -> PHIR KEY) -->
   <div id="authSection" class="login-shell">
     <div class="login-hero">
       <div class="login-emblem">✂️</div>
-      <div style="flex:1;">
+      <div>
         <div class="login-title">ALI SOFTWARE</div>
-        <div class="sub">Apna Approved Phone Number, Username, Password aur Activation Key darj karein</div>
-        <div class="login-pills">
-          <span class="mini-pill">⏱️ 10-Day Trial / 365-Day Plan</span>
-          <span class="mini-pill">🔒 Protected By ALI SHOTER</span>
-          <span class="mini-pill">💾 JSON Backup</span>
-        </div>
+        <div class="sub" id="loginStepHint">Step 1: Phone, Username aur Password se Login karein</div>
       </div>
     </div>
 
     <div id="authFeedback"></div>
 
-    <div class="grid-2">
+    <div class="stack-10">
       <div>
-        <label>Approved Phone Number *</label>
+        <label>Phone Number *</label>
         <input id="authPhone" type="tel" autocomplete="off" placeholder="03001234567" onblur="this.value=normalizePhoneClient(this.value)" />
       </div>
       <div>
         <label>Username *</label>
-        <input id="authUser" type="text" autocomplete="off" placeholder="Username likhein" />
+        <input id="authUser" type="text" autocomplete="off" placeholder="Apna username" />
       </div>
       <div>
         <label>Password *</label>
         <div class="pass-wrap">
-          <input id="authPass" type="password" placeholder="Password likhein" />
+          <input id="authPass" type="password" placeholder="Apna password" />
           <button type="button" id="togglePassBtn" class="eye-btn" onclick="togglePasswordVisibility()">👁️</button>
         </div>
       </div>
-      <div>
-        <label>Activation Key *</label>
+
+      <!-- Step 2: Sirf zaroorat par Key box dikhay ga -->
+      <div id="keyStepBox" class="hidden">
+        <label style="color:#fde047;">Step 2: Activation Key *</label>
         <input id="authKey" type="text" autocomplete="off" placeholder="ALI-YYYYMMDD-XXXXXXXXXX" />
+        <div class="sub" style="margin-top:4px;">Nayi key ya password reset ke liye Admin se rabta karein.</div>
       </div>
     </div>
 
-    <div style="margin-top:16px;">
-      <button type="button" class="btn-login-main" onclick="verifyCustomerKeyAndOpen()">Verify Key &amp; Open Software ➜</button>
+    <div style="margin-top:14px;">
+      <button type="button" class="btn-login-main" id="loginActionBtn" onclick="handleLoginStep()">Login ➜</button>
     </div>
 
-    <div class="forgot-admin-note">
-      🔒 Password ya Key bhool gaye? Customer khud reset nahi kar sakta — naye key/password ke liye <b>ALI SHOTER (Admin)</b> se rabta karein.
+    <div class="login-links">
+      <button type="button" class="link-btn link-gold" onclick="openRecoveryModal('customer')">🔑 Password Bhool Gaye? (Khud Recover Karein)</button>
+      <button type="button" class="link-btn" onclick="openRecoveryModal('admin')">Admin Recovery</button>
     </div>
   </div>
 
@@ -387,6 +391,42 @@
 
 </div>
 
+<!-- PASSWORD RECOVERY MODAL (CUSTOMER KHUD + ADMIN RECOVERY) -->
+<div id="recoveryModal" class="modal-backdrop hidden">
+  <div class="modal-box modal-small">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--border);padding-bottom:10px;">
+      <div style="font-size:16px;font-weight:900;color:#fde047;" id="recModalTitle">Password Recovery</div>
+      <button type="button" class="btn-danger" onclick="closeRecoveryModal()">✖</button>
+    </div>
+    <div id="recFeedback"></div>
+
+    <!-- Customer Self Recovery -->
+    <div id="custRecForm" class="stack-10" style="margin-top:12px;">
+      <div class="sub">Apna Phone, Username aur Purani Key ya Recovery Hint se naya password set karein:</div>
+      <div><label>Phone Number *</label><input id="recPhone" placeholder="03001234567" onblur="this.value=normalizePhoneClient(this.value)" /></div>
+      <div><label>Username *</label><input id="recUser" placeholder="Apna username" /></div>
+      <div><label>Purani Activation Key (Optional)</label><input id="recOldKey" placeholder="ALI-YYYYMMDD-XXXXXXXXXX" /></div>
+      <div><label>Naya Password Set Karein *</label><input id="recNewPass" type="text" placeholder="Naya password likhein" /></div>
+      <button type="button" class="btn-success" style="width:100%;" onclick="recoverCustomerPassword()">Naya Password Save Karein</button>
+    </div>
+
+    <!-- Admin Recovery -->
+    <div id="adminRecForm" class="stack-10 hidden" style="margin-top:12px;">
+      <div class="sub">Admin PIN se kisi customer ka password reset ya key signature check karein:</div>
+      <div><label>Admin PIN *</label><input id="admPin" type="password" placeholder="Admin PIN" /></div>
+      <div><label>Customer Phone *</label><input id="admCustPhone" placeholder="03001234567" onblur="this.value=normalizePhoneClient(this.value)" /></div>
+      <div><label>Customer Username *</label><input id="admCustUser" placeholder="Customer username" /></div>
+      <div><label>Set Password *</label><input id="admSetPass" type="text" placeholder="Naya password" /></div>
+      <div><label>Expiry Date (YYYYMMDD) *</label><input id="admExpYmd" placeholder="20271231" /></div>
+      <button type="button" class="btn-gold" style="width:100%;" onclick="adminResetCustomerPassword()">Admin Reset &amp; Generate Key</button>
+      <div id="admGeneratedOut" class="hidden" style="margin-top:8px;">
+        <label>Nayi Key (Customer ko bhejein):</label>
+        <input id="admOutKey" readonly style="font-weight:900;color:#fde047;" />
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- FULL KHAATA LEDGER & PAYMENT EDIT MODAL -->
 <div id="ledgerModal" class="modal-backdrop hidden">
   <div class="modal-box">
@@ -415,7 +455,6 @@
       </div>
     </div>
 
-    <!-- Nayi Payment Add ya Ghalti Wali Payment Edit Karne Ka Form -->
     <div style="background:#111827;border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px;">
       <div class="section-tag" style="margin-top:0;" id="ldgFormHeading">Nayi Payment Jama Karein / Ghalti Theek Karein</div>
       <input type="hidden" id="ldgEditPayId" />
@@ -459,12 +498,14 @@
 
 <script>
   const MASTER_SALT = "ALI_SHOTER_PRIVATE_SIGNATURE_2026_9981";
+  const ADMIN_PIN = "ALI786";
   let currentSession = null;
   let ordersCache = [];
   let keyCountdownInterval = null;
   let activeStageFilter = "all";
   let activeLedgerOrderId = null;
   let matchedExistingOrderForPhone = null;
+  let keyStepRevealed = false;
   let shopConfig = { shopName: "ALI SOFTWARE", shopPhone: "", shopAddress: "", defaultRate: 1500, shopSelfie: "" };
 
   function escapeHtml(s) {
@@ -499,9 +540,9 @@
     inp.type = inp.type === "password" ? "text" : "password";
   }
 
-  function showAuthMsg(msg) {
+  function showAuthMsg(msg, type = "err") {
     const b = document.getElementById("authFeedback");
-    b.className = "msg-error";
+    b.className = type === "ok" ? "msg-ok" : "msg-error";
     b.textContent = msg;
   }
 
@@ -517,7 +558,200 @@
     b.textContent = msg;
   }
 
-  /* Ensure har order ke paas valid payments[] history ho aur totals bilkul exact sync rahein */
+  function showRecMsg(msg, type = "err") {
+    const b = document.getElementById("recFeedback");
+    b.className = type === "ok" ? "msg-ok" : "msg-error";
+    b.textContent = msg;
+  }
+
+  /* ================= SHORT 2-STEP LOGIN & RECOVERY ================= */
+  function getSavedAuthProfile(ph) {
+    try {
+      const raw = localStorage.getItem("ALI_AUTH_USER_" + ph);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+
+  function saveAuthProfile(ph, usr, pass, key, expiresAt) {
+    localStorage.setItem("ALI_AUTH_USER_" + ph, JSON.stringify({
+      phone: ph, username: usr, password: pass, key: key || "", expiresAt: expiresAt || 0
+    }));
+  }
+
+  function parseAndValidateKey(key, ph, usr, pass) {
+    const parts = String(key || "").trim().toUpperCase().split("-");
+    if (parts.length !== 3 || parts[0] !== "ALI" || parts[1].length !== 8) {
+      return { ok: false, msg: "Activation Key ka format ghalat hai." };
+    }
+    const ymd = parts[1];
+    const sig = parts[2];
+    const expYear = Number(ymd.slice(0, 4));
+    const expMonth = Number(ymd.slice(4, 6)) - 1;
+    const expDay = Number(ymd.slice(6, 8));
+    const expiresAt = new Date(expYear, expMonth, expDay, 23, 59, 59).getTime();
+    if (Date.now() > expiresAt) {
+      return { ok: false, msg: "Key ki muddat (" + ymd.slice(6, 8) + "-" + ymd.slice(4, 6) + "-" + ymd.slice(0, 4) + ") khatam ho chuki hai." };
+    }
+    return { ok: true, ymd, sig, expiresAt };
+  }
+
+  async function handleLoginStep() {
+    const ph = normalizePhoneClient(document.getElementById("authPhone").value);
+    document.getElementById("authPhone").value = ph;
+    const usr = document.getElementById("authUser").value.trim();
+    const pass = document.getElementById("authPass").value.trim();
+    const keyInput = document.getElementById("authKey").value.trim().toUpperCase();
+
+    if (ph.length < 11 || !usr || !pass) {
+      showAuthMsg("Phone Number, Username aur Password likhein.");
+      return;
+    }
+
+    const saved = getSavedAuthProfile(ph);
+    const keyToUse = keyInput || (saved && saved.key ? saved.key : "");
+
+    // Agar saved profile mein password aur key pehle se maujood hai aur match karta hai to 1 click mein open
+    if (saved && saved.username.toLowerCase() === usr.toLowerCase() && saved.password === pass && keyToUse) {
+      const kInfo = parseAndValidateKey(keyToUse, ph, usr, pass);
+      if (kInfo.ok) {
+        const expFull = await sha256Hex(MASTER_SALT + "|" + ph + "|" + usr + "|" + pass + "|" + kInfo.ymd);
+        if (expFull.slice(0, 10) === kInfo.sig) {
+          saveAuthProfile(ph, usr, pass, keyToUse, kInfo.expiresAt);
+          openCustomerDashboard({
+            profileId: "ALI_CUST_" + ph,
+            phone: ph,
+            username: usr,
+            expiresAt: kInfo.expiresAt
+          });
+          return;
+        }
+      }
+    }
+
+    // Agar key step abhi nahi khula to pehle login check karein aur Step 2 (Key) dikhayein
+    if (!keyStepRevealed || !keyInput) {
+      keyStepRevealed = true;
+      document.getElementById("keyStepBox").classList.remove("hidden");
+      document.getElementById("loginStepHint").textContent = "Step 2: Apni Activation Key darj karein";
+      document.getElementById("loginActionBtn").textContent = "Verify Key & Open ➜";
+      document.getElementById("authKey").focus();
+      showAuthMsg("Ab apni Activation Key darj kar ke Open karein.", "ok");
+      return;
+    }
+
+    const kInfo = parseAndValidateKey(keyInput, ph, usr, pass);
+    if (!kInfo.ok) {
+      showAuthMsg(kInfo.msg);
+      return;
+    }
+
+    const expectedFull = await sha256Hex(MASTER_SALT + "|" + ph + "|" + usr + "|" + pass + "|" + kInfo.ymd);
+    if (expectedFull.slice(0, 10) !== kInfo.sig) {
+      showAuthMsg("Phone, Username, Password ya Key match nahi kar rahi.");
+      return;
+    }
+
+    saveAuthProfile(ph, usr, pass, keyInput, kInfo.expiresAt);
+    openCustomerDashboard({
+      profileId: "ALI_CUST_" + ph,
+      phone: ph,
+      username: usr,
+      expiresAt: kInfo.expiresAt
+    });
+  }
+
+  function openRecoveryModal(mode) {
+    document.getElementById("recFeedback").className = "";
+    document.getElementById("recFeedback").textContent = "";
+    const isCust = mode === "customer";
+    document.getElementById("recModalTitle").textContent = isCust ? "🔑 Customer Password Recovery" : "🛡️ Admin Recovery & Reset";
+    document.getElementById("custRecForm").classList.toggle("hidden", !isCust);
+    document.getElementById("adminRecForm").classList.toggle("hidden", isCust);
+    document.getElementById("recPhone").value = document.getElementById("authPhone").value || "";
+    document.getElementById("recUser").value = document.getElementById("authUser").value || "";
+    document.getElementById("recModal").classList.remove("hidden");
+  }
+
+  function closeRecoveryModal() {
+    document.getElementById("recModal").classList.add("hidden");
+  }
+
+  async function recoverCustomerPassword() {
+    const ph = normalizePhoneClient(document.getElementById("recPhone").value);
+    document.getElementById("recPhone").value = ph;
+    const usr = document.getElementById("recUser").value.trim();
+    const oldKey = document.getElementById("recOldKey").value.trim().toUpperCase();
+    const newPass = document.getElementById("recNewPass").value.trim();
+
+    if (ph.length < 11 || !usr || !newPass) {
+      showRecMsg("Phone Number, Username aur Naya Password teeno likhein.");
+      return;
+    }
+
+    const saved = getSavedAuthProfile(ph);
+    const hasData = !!localStorage.getItem("ALI_SAFE_ORD_" + ph) || !!localStorage.getItem("ALI_ORD_ALI_CUST_" + ph);
+
+    if (!saved && !hasData && !oldKey) {
+      showRecMsg("Is number ka purana record nahi mila. Purani Key likhein ya Admin se rabta karein.");
+      return;
+    }
+
+    if (saved && saved.username.toLowerCase() !== usr.toLowerCase()) {
+      showRecMsg("Username is phone number ke record se match nahi kar raha.");
+      return;
+    }
+
+    // Agar purani key di hai to verify karein
+    let verifiedKey = "";
+    let verifiedExp = saved ? saved.expiresAt : 0;
+    if (oldKey) {
+      const kInfo = parseAndValidateKey(oldKey, ph, usr, newPass);
+      if (!kInfo.ok) {
+        showRecMsg(kInfo.msg);
+        return;
+      }
+      verifiedKey = oldKey;
+      verifiedExp = kInfo.expiresAt;
+    }
+
+    saveAuthProfile(ph, usr, newPass, verifiedKey, verifiedExp);
+    document.getElementById("authPhone").value = ph;
+    document.getElementById("authUser").value = usr;
+    document.getElementById("authPass").value = newPass;
+    if (verifiedKey) document.getElementById("authKey").value = verifiedKey;
+
+    showRecMsg("Naya password set ho gaya! Ab Login karein.", "ok");
+    showAuthMsg("Naya password recover ho gaya hai. Login dabayein.", "ok");
+  }
+
+  async function adminResetCustomerPassword() {
+    const pin = document.getElementById("admPin").value.trim();
+    const ph = normalizePhoneClient(document.getElementById("admCustPhone").value);
+    document.getElementById("admCustPhone").value = ph;
+    const usr = document.getElementById("admCustUser").value.trim();
+    const newPass = document.getElementById("admSetPass").value.trim();
+    const ymd = document.getElementById("admExpYmd").value.trim();
+
+    if (pin !== ADMIN_PIN) {
+      showRecMsg("Admin PIN ghalat hai.");
+      return;
+    }
+    if (ph.length < 11 || !usr || !newPass || ymd.length !== 8) {
+      showRecMsg("Phone, Username, Password aur 8-digit Expiry (YYYYMMDD) likhein.");
+      return;
+    }
+
+    const sigFull = await sha256Hex(MASTER_SALT + "|" + ph + "|" + usr + "|" + newPass + "|" + ymd);
+    const newKey = "ALI-" + ymd + "-" + sigFull.slice(0, 10);
+    const expAt = new Date(Number(ymd.slice(0, 4)), Number(ymd.slice(4, 6)) - 1, Number(ymd.slice(6, 8)), 23, 59, 59).getTime();
+
+    saveAuthProfile(ph, usr, newPass, newKey, expAt);
+    document.getElementById("admOutKey").value = newKey;
+    document.getElementById("admGeneratedOut").classList.remove("hidden");
+    showRecMsg("Admin recovery complete! Nayi Key generate aur save ho gayi.", "ok");
+  }
+
+  /* ================= DATA SYNC, DRAFT & DUPLICATE PHONE ================= */
   function ensureOrderPaymentsSynced(o) {
     const total = Math.max(0, Number(o.totalAmount || 0));
     if (!Array.isArray(o.payments)) {
@@ -536,7 +770,6 @@
     return o;
   }
 
-  /* Mehfooz storage + automatic snapshot taake update ke baad bhi data safe rahe */
   function persistOrders() {
     if (!currentSession) return;
     const key = "ALI_ORD_" + currentSession.profileId;
@@ -552,7 +785,6 @@
     const phoneKey = "ALI_SAFE_ORD_" + sess.phone;
     let rawOrd = localStorage.getItem(primaryKey) || localStorage.getItem(phoneKey);
     if (!rawOrd) {
-      // Agar kisi purane profileId format mein data para ho to phone number se dhoondein
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
         if (k && k.startsWith("ALI_ORD_") && k.endsWith("_" + sess.phone)) {
@@ -584,7 +816,6 @@
     }
   }
 
-  /* Light jaane ya page reload par naap/order form ka draft khud-ba-khud mehfooz rakhna */
   function getDraftStorageKey() {
     return currentSession ? ("ALI_DRAFT_" + currentSession.profileId) : null;
   }
@@ -679,7 +910,6 @@
     } catch (e) {}
   }
 
-  /* Phone duplicate check + purana naap auto show */
   function refreshPhoneDatalist() {
     const dl = document.getElementById("savedCustPhonesList");
     if (!dl) return;
@@ -755,50 +985,6 @@
     document.getElementById("naapUrduPaincha").value = n.uPaincha || "";
     saveOrderDraftNow();
     showAppMsg(o.custName + " ka purana naap form mein aa gaya hai!", "ok");
-  }
-
-  async function verifyCustomerKeyAndOpen() {
-    const ph = normalizePhoneClient(document.getElementById("authPhone").value);
-    document.getElementById("authPhone").value = ph;
-    const usr = document.getElementById("authUser").value.trim();
-    const pass = document.getElementById("authPass").value.trim();
-    const key = document.getElementById("authKey").value.trim().toUpperCase();
-
-    if (ph.length < 11 || !usr || !pass || !key) {
-      showAuthMsg("Approved Phone Number, Username, Password aur Activation Key teeno/chaaro darj karein.");
-      return;
-    }
-
-    const parts = key.split("-");
-    if (parts.length !== 3 || parts[0] !== "ALI" || parts[1].length !== 8) {
-      showAuthMsg("Activation Key ka format ghalat hai. ALI SHOTER (Admin) se valid Key lein.");
-      return;
-    }
-
-    const ymd = parts[1];
-    const sig = parts[2];
-    const expectedFull = await sha256Hex(MASTER_SALT + "|" + ph + "|" + usr + "|" + pass + "|" + ymd);
-    if (expectedFull.slice(0, 10) !== sig) {
-      showAuthMsg("Phone Number, Username, Password ya Activation Key match nahi kar rahi! Admin se rabta karein.");
-      return;
-    }
-
-    const expYear = Number(ymd.slice(0, 4));
-    const expMonth = Number(ymd.slice(4, 6)) - 1;
-    const expDay = Number(ymd.slice(6, 8));
-    const expiresAt = new Date(expYear, expMonth, expDay, 23, 59, 59).getTime();
-
-    if (Date.now() > expiresAt) {
-      showAuthMsg("Aapki Key ki muddat (" + ymd.slice(6, 8) + "-" + ymd.slice(4, 6) + "-" + ymd.slice(0, 4) + ") khatam ho gayi hai. Nayi Key ke liye ALI SHOTER se rabta karein.");
-      return;
-    }
-
-    openCustomerDashboard({
-      profileId: "ALI_CUST_" + ph,
-      phone: ph,
-      username: usr,
-      expiresAt: expiresAt
-    });
   }
 
   function openCustomerDashboard(sess) {
@@ -1193,7 +1379,6 @@
       ? rows.join("")
       : `<tr><td colspan="6" style="text-align:center;color:var(--muted);">Abhi tak koi payment jama nahi hui. Upar form se payment add karein.</td></tr>`;
   }
-  /* ================================================================= */
 
   function deleteOrderRecord(id) {
     if (!confirm("Record delete karein?")) return;
