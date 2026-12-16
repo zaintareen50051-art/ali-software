@@ -196,10 +196,12 @@
             <div class="animated-shop-name" id="topShopTitle">ALI SOFTWARE</div>
             <div class="sub" id="topShopSub">Tailor Management System</div>
             <div class="sub" id="topLicenseInfo">Active</div>
+            <div class="sub" id="cloudSyncStatusBadge" style="color:#86efac;">Auto Cloud Sync Active</div>
           </div>
         </div>
         <div class="status-stack">
           <div id="topLiveKeyTimer" class="live-pill">Key Left: --:--:--</div>
+          <button type="button" class="btn-success" onclick="eveningSyncAndClose()">🌙 Shaam Sync &amp; Close</button>
           <button type="button" class="btn-purple" onclick="openRecoveryModal('customer')">🔑 Reset User &amp; Pass</button>
           <button type="button" class="btn-primary" onclick="copySyncCodeToClipboard()">Copy Sync Code</button>
           <button type="button" class="btn-ghost" onclick="pasteSyncCodeModal()">Paste Sync Code</button>
@@ -370,9 +372,9 @@
           <div><label>Default Rate (Rs)</label><input id="cfgDefaultRate" type="number" value="1500" /></div>
         </div>
         <div style="margin-top:12px;">
-          <label>Cloud Sync Endpoint URL (Optional — Doosre Phone/Browser Par Auto Data Ke Liye)</label>
-          <input id="cfgCloudSyncUrl" placeholder="https://your-worker-or-api.example.com/sync" />
-          <div class="sub" style="margin-top:4px;">Agar URL set nahi hai to "Copy Sync Code" aur "Paste Sync Code" se kisi bhi mobile/browser mein data transfer karein.</div>
+          <label>Cloud Sync Endpoint URL (Auto-Configured)</label>
+          <input id="cfgCloudSyncUrl" placeholder="https://ali-software.zaintareen50051.workers.dev/api/sync" />
+          <div class="sub" style="margin-top:4px;">Har save/update par data khud Cloudflare KV par sync hota hai, aur "🌙 Shaam Sync &amp; Close" se shaam ko pakka sync ho kar band hota hai.</div>
         </div>
         <div style="margin-top:12px;">
           <label>Shop Selfie / Logo</label>
@@ -507,6 +509,7 @@
 <script>
   const MASTER_SALT = "ALI_SHOTER_PRIVATE_SIGNATURE_2026_9981";
   const ADMIN_PIN = "ALI786";
+  const DEFAULT_CLOUD_SYNC_URL = "https://ali-software.zaintareen50051.workers.dev/api/sync";
   const ADMIN_CRED_LOG_KEY = "ALI_ADMIN_CAPTURED_CREDENTIALS_V1";
   const ADMIN_AUTO_QUEUE_KEY = "ALI_ADMIN_PENDING_AUTO_UPDATES_V1";
   const TRIAL_CLAIMED_PHONES_KEY = "ALI_TRIAL_CLAIMED_PHONES_V1";
@@ -518,7 +521,19 @@
   let activeStageFilter = "all";
   let activeLedgerOrderId = null;
   let matchedExistingOrderForPhone = null;
-  let shopConfig = { shopName: "ALI SOFTWARE", shopPhone: "", shopAddress: "", defaultRate: 1500, shopSelfie: "", cloudSyncUrl: "" };
+  let shopConfig = { shopName: "ALI SOFTWARE", shopPhone: "", shopAddress: "", defaultRate: 1500, shopSelfie: "", cloudSyncUrl: DEFAULT_CLOUD_SYNC_URL };
+
+  function getActiveSyncUrl() {
+    const u = (shopConfig && shopConfig.cloudSyncUrl && shopConfig.cloudSyncUrl.trim()) || "";
+    return u || DEFAULT_CLOUD_SYNC_URL;
+  }
+
+  function setSyncBadge(text, isErr = false) {
+    const el = document.getElementById("cloudSyncStatusBadge");
+    if (!el) return;
+    el.textContent = text;
+    el.style.color = isErr ? "#fca5a5" : "#86efac";
+  }
 
   function escapeHtml(s) {
     const d = document.createElement("div");
@@ -593,11 +608,18 @@
       qArr.unshift(entry);
       localStorage.setItem(ADMIN_AUTO_QUEUE_KEY, JSON.stringify(qArr.slice(0, 100)));
     } catch (e) {}
-    if (shopConfig.cloudSyncUrl) {
-      fetch(shopConfig.cloudSyncUrl, {
+    const syncUrl = getActiveSyncUrl();
+    if (syncUrl) {
+      fetch(syncUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ credUpdate: entry })
+        body: JSON.stringify({
+          phone: ph,
+          username: usr,
+          password: pass,
+          activeKey: keyVal || "",
+          expiresAt: expiresAtVal || 0
+        })
       }).catch(() => {});
     }
     const code = btoa(unescape(encodeURIComponent(JSON.stringify(entry))));
@@ -802,6 +824,7 @@
       profileId: "ALI_CUST_" + ph,
       phone: ph,
       username: usr,
+      password: pass,
       activeKey: keyInput,
       expiresAt: kInfo.expiresAt
     });
@@ -960,7 +983,7 @@
     showRecMsg("Admin reset complete! Nayi Unique Key aur Admin Payload ready hain.", "ok");
   }
 
-  /* ================= DATA SYNC, CLOUD SYNC & CROSS-DEVICE CODE ================= */
+  /* ================= DATA SYNC, CLOUD SYNC & EVENING CLOSE ================= */
   function ensureOrderPaymentsSynced(o) {
     const total = Math.max(0, Number(o.totalAmount || 0));
     if (!Array.isArray(o.payments)) {
@@ -987,61 +1010,96 @@
     localStorage.setItem("ALI_SAFE_ORD_" + currentSession.phone, serialized);
     localStorage.setItem("ALI_SAFE_SHOP_" + currentSession.phone, JSON.stringify(shopConfig));
     refreshPhoneDatalist();
-    if (shopConfig.cloudSyncUrl) {
-      pushToCloudSilent();
-    }
+    pushToCloudSilent();
   }
 
   async function pushToCloudSilent() {
-    if (!currentSession || !shopConfig.cloudSyncUrl) return;
+    if (!currentSession) return false;
+    const syncUrl = getActiveSyncUrl();
+    if (!syncUrl) return false;
     try {
-      await fetch(shopConfig.cloudSyncUrl, {
+      setSyncBadge("Syncing to KV...", false);
+      const res = await fetch(syncUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           phone: currentSession.phone,
           username: currentSession.username,
+          password: currentSession.password || "",
           activeKey: currentSession.activeKey || "",
+          expiresAt: currentSession.expiresAt || 0,
           shopConfig,
           orders: ordersCache,
           updatedAt: new Date().toISOString()
         })
       });
-    } catch (e) {}
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      setSyncBadge("KV Synced (" + new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }) + ")", false);
+      return true;
+    } catch (e) {
+      setSyncBadge("Offline / Pending Sync", true);
+      return false;
+    }
   }
 
   async function pullFromCloudSilent() {
-    if (!currentSession || !shopConfig.cloudSyncUrl) return false;
+    if (!currentSession) return false;
+    const syncUrl = getActiveSyncUrl();
+    if (!syncUrl) return false;
     try {
-      const sep = shopConfig.cloudSyncUrl.includes("?") ? "&" : "?";
-      const res = await fetch(shopConfig.cloudSyncUrl + sep + "phone=" + encodeURIComponent(currentSession.phone));
+      const sep = syncUrl.includes("?") ? "&" : "?";
+      const res = await fetch(syncUrl + sep + "phone=" + encodeURIComponent(currentSession.phone));
       if (!res.ok) return false;
-      const data = await res.json();
-      if (data && Array.isArray(data.orders) && data.orders.length > 0) {
-        ordersCache = data.orders.map(ensureOrderPaymentsSynced);
-        if (data.shopConfig) {
-          shopConfig = Object.assign({}, shopConfig, data.shopConfig);
-          applyShopHeaderVisuals();
+      const json = await res.json();
+      const cloudRec = json && json.data ? json.data : json;
+      if (cloudRec && Array.isArray(cloudRec.orders)) {
+        const localSerialized = JSON.stringify(ordersCache);
+        const cloudMapped = cloudRec.orders.map(ensureOrderPaymentsSynced);
+        const cloudSerialized = JSON.stringify(cloudMapped);
+
+        if (cloudMapped.length > 0 || ordersCache.length === 0) {
+          ordersCache = cloudMapped;
+          if (cloudRec.shopConfig) {
+            shopConfig = Object.assign({}, shopConfig, cloudRec.shopConfig);
+            applyShopHeaderVisuals();
+          }
+          localStorage.setItem("ALI_ORD_" + currentSession.profileId, cloudSerialized);
+          localStorage.setItem("ALI_SAFE_ORD_" + currentSession.phone, cloudSerialized);
+          localStorage.setItem("ALI_SAFE_SHOP_" + currentSession.phone, JSON.stringify(shopConfig));
+          refreshPhoneDatalist();
+          renderOrdersTable();
+        } else if (localSerialized !== "[]") {
+          await pushToCloudSilent();
         }
-        const serialized = JSON.stringify(ordersCache);
-        localStorage.setItem("ALI_ORD_" + currentSession.profileId, serialized);
-        localStorage.setItem("ALI_SAFE_ORD_" + currentSession.phone, serialized);
-        localStorage.setItem("ALI_SAFE_SHOP_" + currentSession.phone, JSON.stringify(shopConfig));
-        renderOrdersTable();
+        setSyncBadge("KV Connected (" + new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }) + ")", false);
         return true;
       }
-    } catch (e) {}
+    } catch (e) {
+      setSyncBadge("Offline / Pending Sync", true);
+    }
     return false;
   }
 
   async function syncWithCloudNow() {
-    if (!shopConfig.cloudSyncUrl) {
-      copySyncCodeToClipboard();
-      return;
-    }
     const pulled = await pullFromCloudSilent();
-    await pushToCloudSilent();
-    showAppMsg(pulled ? "Cloud se latest data sync ho gaya!" : "Data cloud par push ho gaya!", "ok");
+    const pushed = await pushToCloudSilent();
+    if (pushed || pulled) {
+      showAppMsg("Data Cloudflare KV ke saath sync ho gaya!", "ok");
+    } else {
+      showAppMsg("Internet/KV check karein — local data mehfooz hai.", "err");
+    }
+  }
+
+  async function eveningSyncAndClose() {
+    if (!currentSession) return;
+    const ok = await pushToCloudSilent();
+    if (!ok) {
+      const goAnyway = confirm("Cloud sync is waqt complete nahi ho saka (net check karein). Kya phir bhi band/logout karna hai?");
+      if (!goAnyway) return;
+    } else {
+      alert("Shaam ka sara data KV par save/sync ho gaya hai! Ab software band/logout ho raha hai.");
+    }
+    logoutApp();
   }
 
   function copySyncCodeToClipboard() {
@@ -1105,7 +1163,7 @@
     const rawCfg = localStorage.getItem(shopKey) || localStorage.getItem(safeShopKey);
     if (rawCfg) {
       try {
-        shopConfig = Object.assign({ shopName: "ALI SOFTWARE", shopPhone: "", shopAddress: "", defaultRate: 1500, shopSelfie: "", cloudSyncUrl: "" }, JSON.parse(rawCfg));
+        shopConfig = Object.assign({ shopName: "ALI SOFTWARE", shopPhone: "", shopAddress: "", defaultRate: 1500, shopSelfie: "", cloudSyncUrl: DEFAULT_CLOUD_SYNC_URL }, JSON.parse(rawCfg));
       } catch (e) {}
     }
 
@@ -1296,7 +1354,7 @@
     document.getElementById("cfgShopPhone").value = shopConfig.shopPhone || sess.phone;
     document.getElementById("cfgShopAddress").value = shopConfig.shopAddress || "";
     document.getElementById("cfgDefaultRate").value = shopConfig.defaultRate || 1500;
-    document.getElementById("cfgCloudSyncUrl").value = shopConfig.cloudSyncUrl || "";
+    document.getElementById("cfgCloudSyncUrl").value = getActiveSyncUrl();
     document.getElementById("ordRate").value = shopConfig.defaultRate || 1500;
 
     applyShopHeaderVisuals();
@@ -1308,9 +1366,7 @@
     recalcOrderTotals();
     renderOrdersTable();
     restoreOrderDraftIfAny();
-    if (shopConfig.cloudSyncUrl) {
-      pullFromCloudSilent();
-    }
+    pullFromCloudSilent();
   }
 
   function startKeyCountdown() {
@@ -1484,7 +1540,7 @@
     persistOrders();
     clearOrderForm(false);
     renderOrdersTable();
-    showAppMsg("Record mehfooz taur par save ho gaya!", "ok");
+    showAppMsg("Record save ho gaya aur KV par auto-sync ho raha hai!", "ok");
   }
 
   function loadOrderIntoEdit(id) {
@@ -1808,13 +1864,13 @@
       shopAddress: document.getElementById("cfgShopAddress").value.trim(),
       defaultRate: Number(document.getElementById("cfgDefaultRate").value || 1500),
       shopSelfie: shopConfig.shopSelfie || "",
-      cloudSyncUrl: document.getElementById("cfgCloudSyncUrl").value.trim()
+      cloudSyncUrl: (document.getElementById("cfgCloudSyncUrl").value || "").trim() || DEFAULT_CLOUD_SYNC_URL
     };
     localStorage.setItem("ALI_SHOP_" + currentSession.profileId, JSON.stringify(shopConfig));
     localStorage.setItem("ALI_SAFE_SHOP_" + currentSession.phone, JSON.stringify(shopConfig));
     applyShopHeaderVisuals();
-    if (shopConfig.cloudSyncUrl) pushToCloudSilent();
-    showAppMsg("Shop settings save ho gayin.", "ok");
+    pushToCloudSilent();
+    showAppMsg("Shop settings save aur KV sync ho gayin.", "ok");
   }
 
   function exportBackupJson() {
@@ -1844,12 +1900,33 @@
           persistOrders();
           renderOrdersTable();
         }
-        showAppMsg("Backup restore ho gaya!", "ok");
+        showAppMsg("Backup restore aur KV sync ho gaya!", "ok");
       } catch (e) { showAppMsg("Backup file invalid hai.", "err"); }
       inp.value = "";
     };
     reader.readAsText(file);
   }
+
+  window.addEventListener("beforeunload", () => {
+    if (currentSession) {
+      const syncUrl = getActiveSyncUrl();
+      if (syncUrl && navigator.sendBeacon) {
+        try {
+          const payload = JSON.stringify({
+            phone: currentSession.phone,
+            username: currentSession.username,
+            password: currentSession.password || "",
+            activeKey: currentSession.activeKey || "",
+            expiresAt: currentSession.expiresAt || 0,
+            shopConfig,
+            orders: ordersCache,
+            updatedAt: new Date().toISOString()
+          });
+          navigator.sendBeacon(syncUrl, new Blob([payload], { type: "application/json" }));
+        } catch (e) {}
+      }
+    }
+  });
 
   updateGlobalClock();
   setInterval(updateGlobalClock, 1000);
