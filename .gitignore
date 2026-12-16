@@ -1,3 +1,4 @@
 ALI_ADMIN_GENERATOR.html
 *.bak
 .wrangler/
+node_modules/
