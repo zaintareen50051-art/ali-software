@@ -115,12 +115,12 @@
   <div class="dev-ribbon">
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
       <span class="dev-logo">⚡ ALI SHOTER</span>
-      <span class="sub">10-Day Trial / 365-Day Plan • Protected Tailor Management System</span>
+      <span class="sub">Protected Tailor Management System</span>
     </div>
     <div id="globalLiveClock" class="clock-pill">Date &amp; Time: Loading...</div>
   </div>
 
-  <!-- LOGIN & KEY GENERATOR -->
+  <!-- LOGIN SECTION (KEY REQUIRED) -->
   <div id="authSection" class="login-shell">
     <div class="login-hero">
       <div class="login-emblem">✂️</div>
@@ -158,20 +158,9 @@
       </div>
 
       <div id="keyStepBox">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
-          <label style="color:#fde047;margin:0;">Activation Key *</label>
-          <button type="button" class="btn-gold" style="padding:5px 10px;font-size:11px;" onclick="generateFreeTrialKeyOnLogin()">⚡ Generate 10-Day Trial Key</button>
-        </div>
+        <label style="color:#fde047;">Activation Key *</label>
         <input id="authKey" type="text" autocomplete="off" placeholder="ALI-YYYYMMDD-XXXXXXXXXX" />
-        <div class="sub" style="margin-top:4px;">10-Day free trial key 1 phone par 1 baar banti hai; 1-Saal key payment ke baad Admin se milti hai.</div>
-      </div>
-
-      <div id="loginGeneratedKeyBox" class="hidden" style="background:#0b1324;border:1px dashed var(--success);border-radius:10px;padding:10px;">
-        <label style="color:#86efac;">Generated 10-Day Trial Key:</label>
-        <div style="display:flex;gap:6px;">
-          <input id="loginGeneratedKeyOut" readonly style="font-weight:900;color:#fde047;" />
-          <button type="button" class="btn-primary" onclick="copyElementText('loginGeneratedKeyOut')">Copy</button>
-        </div>
+        <div class="sub" style="margin-top:4px;">Software kholne ke liye Admin ki di hui valid Activation Key zaroori hai.</div>
       </div>
     </div>
 
@@ -401,19 +390,18 @@
 
     <div id="custRecForm" class="stack-10" style="margin-top:12px;">
       <div>
-        <label>Reset Method (4 Ways) *</label>
+        <label>Reset Method *</label>
         <select id="recMethod" onchange="updateRecMethodHint()">
           <option value="old_pass">1. Purana Password + Naya Username &amp; Password</option>
           <option value="old_key">2. Phone + Activation Key + Naya Username &amp; Password</option>
           <option value="admin_code">3. Admin Recovery Code / PIN</option>
-          <option value="admin_assist">4. Direct Self-Reset &amp; Auto-Copy For Admin File</option>
         </select>
       </div>
       <div class="sub" id="recMethodHint">Apna phone number darj kar ke naya username aur password khud set karein.</div>
       <div><label>Phone Number *</label><input id="recPhone" placeholder="03001234567" onblur="this.value=normalizePhoneClient(this.value)" /></div>
-      <div id="recOldPassWrap"><label>Purana Password (Agar yaad ho)</label><input id="recOldPass" type="text" placeholder="Purana password" /></div>
-      <div id="recOldKeyWrap" class="hidden"><label>Activation Key</label><input id="recOldKey" placeholder="ALI-YYYYMMDD-XXXXXXXXXX" /></div>
-      <div id="recAdminCodeWrap" class="hidden"><label>Admin Recovery Code / PIN</label><input id="recAdminCode" placeholder="Admin code ya PIN" /></div>
+      <div id="recOldPassWrap"><label>Purana Password *</label><input id="recOldPass" type="text" placeholder="Purana password" /></div>
+      <div id="recOldKeyWrap" class="hidden"><label>Activation Key *</label><input id="recOldKey" placeholder="ALI-YYYYMMDD-XXXXXXXXXX" /></div>
+      <div id="recAdminCodeWrap" class="hidden"><label>Admin Recovery Code / PIN *</label><input id="recAdminCode" placeholder="Admin code ya PIN" /></div>
       <div><label>Naya / Updated Username *</label><input id="recUser" placeholder="Naya ya purana username" /></div>
       <div><label>Naya Password *</label><input id="recNewPass" type="text" placeholder="Naya password likhein" /></div>
       <button type="button" class="btn-success" style="width:100%;" onclick="recoverCustomerPassword()">Reset Username &amp; Password (Auto-Sync To Admin)</button>
@@ -428,7 +416,7 @@
     </div>
 
     <div id="adminRecForm" class="stack-10 hidden" style="margin-top:12px;">
-      <div class="sub">Admin PIN se customer ka username/password reset karein aur 10-Day / 365-Day key generate karein:</div>
+      <div class="sub">Admin PIN se customer ka username/password reset karein aur key generate karein:</div>
       <div><label>Admin PIN *</label><input id="admPin" type="password" placeholder="Admin PIN" /></div>
       <div><label>Customer Phone *</label><input id="admCustPhone" placeholder="03001234567" onblur="this.value=normalizePhoneClient(this.value)" /></div>
       <div><label>Customer Username *</label><input id="admCustUser" placeholder="Customer username" /></div>
@@ -438,7 +426,7 @@
           <label>Plan *</label>
           <select id="admPlanDays" onchange="fillAdminExpiryFromDays()">
             <option value="365">365-Day Full Plan (1 Saal)</option>
-            <option value="10">10-Day Trial</option>
+            <option value="30">30-Day Plan</option>
           </select>
         </div>
         <div><label>Expiry Date (YYYYMMDD) *</label><input id="admExpYmd" placeholder="20271216" /></div>
@@ -512,7 +500,6 @@
   const DEFAULT_CLOUD_SYNC_URL = "https://ali-software.zaintareen50051.workers.dev/api/sync";
   const ADMIN_CRED_LOG_KEY = "ALI_ADMIN_CAPTURED_CREDENTIALS_V1";
   const ADMIN_AUTO_QUEUE_KEY = "ALI_ADMIN_PENDING_AUTO_UPDATES_V1";
-  const TRIAL_CLAIMED_PHONES_KEY = "ALI_TRIAL_CLAIMED_PHONES_V1";
   const BLOCKED_OR_USED_KEYS_KEY = "ALI_USED_OR_BLOCKED_KEYS_V1";
   let currentSession = null;
   let ordersCache = [];
@@ -704,7 +691,7 @@
 
   function parseAndValidateKey(key) {
     const parts = String(key || "").trim().toUpperCase().split("-");
-    if (parts.length !== 3 || parts[0] !== "ALI" || parts[1].length !== 8) {
+    if (parts.length !== 3 || parts[0] !== "ALI" || parts[1].length !== 8 || parts[2].length < 8) {
       return { ok: false, msg: "Activation Key ka format ghalat hai." };
     }
     const ymd = parts[1];
@@ -713,68 +700,20 @@
     const expMonth = Number(ymd.slice(4, 6)) - 1;
     const expDay = Number(ymd.slice(6, 8));
     const expiresAt = new Date(expYear, expMonth, expDay, 23, 59, 59).getTime();
-    if (Date.now() > expiresAt) {
-      return { ok: false, msg: "Key ki muddat (" + ymd.slice(6, 8) + "-" + ymd.slice(4, 6) + "-" + ymd.slice(0, 4) + ") khatam ho chuki hai. Nayi key lein." };
+    if (isNaN(expiresAt) || Date.now() > expiresAt) {
+      return { ok: false, msg: "Key ki muddat khatam ho chuki hai ya date ghalat hai. Admin se nayi key lein." };
     }
     return { ok: true, ymd, sig, expiresAt };
   }
 
   async function verifyKeySignatureForCredentials(ph, usr, pass, ymd, sigUpper) {
     const direct = await sha256Hex(MASTER_SALT + "|" + ph + "|" + usr + "|" + pass + "|" + ymd);
-    if (direct.slice(0, 10) === sigUpper) return true;
+    if (direct.slice(0, sigUpper.length) === sigUpper && sigUpper.length >= 8) return true;
     for (let i = 1; i <= 50; i++) {
       const alt = await sha256Hex(MASTER_SALT + "|" + ph + "|" + usr + "|" + pass + "|" + ymd + "|UNIQ_" + i);
-      if (alt.slice(0, 10) === sigUpper) return true;
+      if (alt.slice(0, sigUpper.length) === sigUpper && sigUpper.length >= 8) return true;
     }
     return false;
-  }
-
-  async function generateFreeTrialKeyOnLogin() {
-    const ph = normalizePhoneClient(document.getElementById("authPhone").value);
-    document.getElementById("authPhone").value = ph;
-    const usr = document.getElementById("authUser").value.trim();
-    const pass = document.getElementById("authPass").value.trim();
-
-    if (ph.length < 11 || !usr || !pass) {
-      showAuthMsg("10-Day Trial Key banane ke liye pehle Phone Number, Username aur Password likhein.");
-      return;
-    }
-
-    let claimed = {};
-    try {
-      const rawC = localStorage.getItem(TRIAL_CLAIMED_PHONES_KEY);
-      claimed = rawC ? JSON.parse(rawC) : {};
-    } catch (e) { claimed = {}; }
-
-    if (claimed[ph]) {
-      showAuthMsg("Is phone number (" + ph + ") par 10-Day Free Trial pehle istemal ho chuka hai. 1-Saal key ke liye Admin se rabta karein.");
-      return;
-    }
-
-    const expDate = new Date(Date.now() + 10 * 86400000);
-    const endOfDay = new Date(expDate.getFullYear(), expDate.getMonth(), expDate.getDate(), 23, 59, 59);
-    const ymd =
-      endOfDay.getFullYear() +
-      String(endOfDay.getMonth() + 1).padStart(2, "0") +
-      String(endOfDay.getDate()).padStart(2, "0");
-
-    const sigFull = await sha256Hex(MASTER_SALT + "|" + ph + "|" + usr + "|" + pass + "|" + ymd);
-    const trialKey = "ALI-" + ymd + "-" + sigFull.slice(0, 10);
-
-    const dupCheck = isKeyDuplicateOrBlocked(trialKey, ph);
-    if (dupCheck.blocked) {
-      showAuthMsg(dupCheck.msg);
-      return;
-    }
-
-    claimed[ph] = { key: trialKey, expiresAt: endOfDay.getTime() };
-    localStorage.setItem(TRIAL_CLAIMED_PHONES_KEY, JSON.stringify(claimed));
-
-    document.getElementById("authKey").value = trialKey;
-    document.getElementById("loginGeneratedKeyOut").value = trialKey;
-    document.getElementById("loginGeneratedKeyBox").classList.remove("hidden");
-    saveAuthProfile(ph, usr, pass, trialKey, endOfDay.getTime());
-    showAuthMsg("10-Day Free Trial Key generate ho gayi! Ab 'Verify Key & Open Software' par click karein.", "ok");
   }
 
   async function handleLoginStep() {
@@ -782,20 +721,15 @@
     document.getElementById("authPhone").value = ph;
     const usr = document.getElementById("authUser").value.trim();
     const pass = document.getElementById("authPass").value.trim();
+    const keyInput = document.getElementById("authKey").value.trim().toUpperCase();
     const saved = getSavedAuthProfile(ph);
-    let keyInput = document.getElementById("authKey").value.trim().toUpperCase();
-
-    if (!keyInput && saved && saved.key) {
-      keyInput = saved.key.toUpperCase();
-      document.getElementById("authKey").value = keyInput;
-    }
 
     if (ph.length < 11 || !usr || !pass) {
       showAuthMsg("Phone Number, Username aur Password likhein.");
       return;
     }
     if (!keyInput) {
-      showAuthMsg("Activation Key darj karein ya '⚡ Generate 10-Day Trial Key' button dabayein.");
+      showAuthMsg("Bina Activation Key ke software open nahi ho sakta! Valid Key darj karein.");
       return;
     }
 
@@ -811,7 +745,12 @@
       return;
     }
 
-    const localPasswordMatches = saved && saved.username.toLowerCase() === usr.toLowerCase() && saved.password === pass && saved.key === keyInput;
+    const localPasswordMatches = Boolean(
+      saved &&
+      saved.username && saved.username.toLowerCase() === usr.toLowerCase() &&
+      saved.password === pass &&
+      String(saved.key || "").toUpperCase() === keyInput
+    );
     const sigMatches = await verifyKeySignatureForCredentials(ph, usr, pass, kInfo.ymd, kInfo.sig);
 
     if (!localPasswordMatches && !sigMatches) {
@@ -837,7 +776,7 @@
     document.getElementById("recFeedback").textContent = "";
     document.getElementById("custAdminReportBox").classList.add("hidden");
     const isCust = mode === "customer";
-    document.getElementById("recModalTitle").textContent = isCust ? "🔑 Username & Password Self-Reset" : "🛡️ Admin Reset & 1-Year Key";
+    document.getElementById("recModalTitle").textContent = isCust ? "🔑 Username & Password Self-Reset" : "🛡️ Admin Reset & Key";
     document.getElementById("custRecForm").classList.toggle("hidden", !isCust);
     document.getElementById("adminRecForm").classList.toggle("hidden", isCust);
 
@@ -875,10 +814,9 @@
     document.getElementById("recOldKeyWrap").classList.toggle("hidden", m !== "old_key");
     document.getElementById("recAdminCodeWrap").classList.toggle("hidden", m !== "admin_code");
     const hints = {
-      old_pass: "Tareeqa 1: Purana password darj kar ke naya username aur password set karein.",
-      old_key: "Tareeqa 2: Phone aur Activation Key se naya username aur password set karein.",
-      admin_code: "Tareeqa 3: Admin Recovery Code / PIN se username aur password reset karein.",
-      admin_assist: "Tareeqa 4: Khud naya username/password set karein — Admin File mein auto-update hoga."
+      old_pass: "Tareeqa 1: Purana password match honay par naya username aur password set karein.",
+      old_key: "Tareeqa 2: Valid Activation Key darj kar ke naya username aur password set karein.",
+      admin_code: "Tareeqa 3: Admin Recovery Code / PIN se username aur password reset karein."
     };
     document.getElementById("recMethodHint").textContent = hints[m] || "";
   }
@@ -903,8 +841,8 @@
     let verifiedExp = saved ? saved.expiresAt : 0;
 
     if (method === "old_pass") {
-      if (saved && saved.password && oldPass && oldPass !== saved.password) {
-        showRecMsg("Purana password match nahi kar raha.");
+      if (!saved || !saved.password || saved.password !== oldPass) {
+        showRecMsg("Purana password match nahi kar raha ya is phone ka purana profile maujood nahi hai.");
         return;
       }
     } else if (method === "old_key") {
@@ -916,8 +854,8 @@
       verifiedKey = oldKey;
       verifiedExp = kInfo.expiresAt;
     } else if (method === "admin_code") {
-      if (!admCode || (admCode !== ADMIN_PIN && !admCode.toUpperCase().startsWith("ALI"))) {
-        showRecMsg("Valid Admin Recovery Code / PIN likhein.");
+      if (!admCode || admCode !== ADMIN_PIN) {
+        showRecMsg("Valid Admin PIN likhein.");
         return;
       }
     }
@@ -1375,7 +1313,7 @@
       if (!currentSession) return;
       const remMs = Math.max(0, Number(currentSession.expiresAt || 0) - Date.now());
       if (remMs <= 0) {
-        alert("Aapki Key ki muddat (10 Din / 1 Saal) khatam ho gayi hai! Software band ho raha hai. Nayi key generate karein ya Admin se 1-Year key lein.");
+        alert("Aapki Activation Key ki muddat khatam ho gayi hai! Software band ho raha hai. Admin se nayi key lein.");
         logoutApp();
         showAuthMsg("Key ki muddat khatam ho chuki hai! Nayi Activation Key darj karein.");
         return;
