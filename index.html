@@ -29,6 +29,7 @@
     .login-hero { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid rgba(51, 65, 85, 0.75); }
     .login-emblem { width: 48px; height: 48px; border-radius: 14px; background: rgba(234,179,8,0.16); border: 1.5px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 22px; }
     .login-title { font-size: 21px; font-weight: 900; color: #fde047; }
+    .login-top-tools { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .stack-10 > div { margin-bottom: 10px; }
     .pass-wrap { position: relative; display: flex; align-items: center; }
     .pass-wrap input { padding-right: 42px; }
@@ -129,6 +130,14 @@
       </div>
     </div>
 
+    <div class="login-top-tools">
+      <button type="button" class="btn-ghost" onclick="refreshLoginPageNow()">🔄 Refresh Login</button>
+      <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;font-size:12px;color:#7dd3fc;">
+        <input type="checkbox" id="autoRefreshLoginChk" style="width:auto;" onchange="toggleAutoRefreshLogin(this.checked)" />
+        Auto-Refresh (30s)
+      </label>
+    </div>
+
     <div id="authFeedback"></div>
 
     <div class="stack-10">
@@ -160,7 +169,7 @@
     </div>
 
     <div class="login-links">
-      <button type="button" class="link-btn link-gold" onclick="openRecoveryModal('customer')">🔑 Password Change / Recover (4 Ways)</button>
+      <button type="button" class="link-btn link-gold" onclick="openRecoveryModal('customer')">🔑 Khud Username &amp; Password Reset Karein</button>
       <button type="button" class="link-btn" onclick="openRecoveryModal('admin')">Admin Reset</button>
     </div>
   </div>
@@ -180,7 +189,7 @@
         </div>
         <div class="status-stack">
           <div id="topLiveKeyTimer" class="live-pill">Key Left: --:--:--</div>
-          <button type="button" class="btn-purple" onclick="openRecoveryModal('customer')">🔑 Change Password</button>
+          <button type="button" class="btn-purple" onclick="openRecoveryModal('customer')">🔑 Reset User &amp; Pass</button>
           <button type="button" class="btn-primary" onclick="copySyncCodeToClipboard()">Copy Sync Code</button>
           <button type="button" class="btn-ghost" onclick="pasteSyncCodeModal()">Paste Sync Code</button>
           <button type="button" class="btn-gold" onclick="exportBackupJson()">Backup Download</button>
@@ -368,45 +377,45 @@
 
 </div>
 
-<!-- PASSWORD CHANGE / RECOVER MODAL (4 WAYS + ADMIN CAPTURE) -->
+<!-- PASSWORD & USERNAME SELF-RESET / RECOVER MODAL -->
 <div id="recoveryModal" class="modal-backdrop hidden">
   <div class="modal-box modal-small">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--border);padding-bottom:10px;">
-      <div style="font-size:16px;font-weight:900;color:#fde047;" id="recModalTitle">Password Change / Recover</div>
+      <div style="font-size:16px;font-weight:900;color:#fde047;" id="recModalTitle">Username &amp; Password Self-Reset</div>
       <button type="button" class="btn-danger" onclick="closeRecoveryModal()">✖</button>
     </div>
     <div id="recFeedback"></div>
 
     <div id="custRecForm" class="stack-10" style="margin-top:12px;">
       <div>
-        <label>Recovery / Change Method (4 Ways) *</label>
+        <label>Reset Method (4 Ways) *</label>
         <select id="recMethod" onchange="updateRecMethodHint()">
-          <option value="old_pass">1. Purana Password + Naya Password</option>
-          <option value="old_key">2. Phone + Username + Activation Key</option>
+          <option value="old_pass">1. Purana Password + Naya Username &amp; Password</option>
+          <option value="old_key">2. Phone + Activation Key + Naya Username &amp; Password</option>
           <option value="admin_code">3. Admin Recovery Code / PIN</option>
-          <option value="admin_assist">4. Admin Se Recover / Report To Admin File</option>
+          <option value="admin_assist">4. Direct Self-Reset &amp; Auto-Copy For Admin File</option>
         </select>
       </div>
-      <div class="sub" id="recMethodHint">Purana password darj kar ke naya password set karein.</div>
+      <div class="sub" id="recMethodHint">Apna phone number darj kar ke naya username aur password khud set karein.</div>
       <div><label>Phone Number *</label><input id="recPhone" placeholder="03001234567" onblur="this.value=normalizePhoneClient(this.value)" /></div>
-      <div><label>Username *</label><input id="recUser" placeholder="Apna username" /></div>
-      <div id="recOldPassWrap"><label>Purana Password</label><input id="recOldPass" type="text" placeholder="Purana password" /></div>
+      <div id="recOldPassWrap"><label>Purana Password (Agar yaad ho)</label><input id="recOldPass" type="text" placeholder="Purana password" /></div>
       <div id="recOldKeyWrap" class="hidden"><label>Activation Key</label><input id="recOldKey" placeholder="ALI-YYYYMMDD-XXXXXXXXXX" /></div>
       <div id="recAdminCodeWrap" class="hidden"><label>Admin Recovery Code / PIN</label><input id="recAdminCode" placeholder="Admin code ya PIN" /></div>
+      <div><label>Naya / Updated Username *</label><input id="recUser" placeholder="Naya ya purana username" /></div>
       <div><label>Naya Password *</label><input id="recNewPass" type="text" placeholder="Naya password likhein" /></div>
-      <button type="button" class="btn-success" style="width:100%;" onclick="recoverCustomerPassword()">Password Update &amp; Admin Report Banayein</button>
+      <button type="button" class="btn-success" style="width:100%;" onclick="recoverCustomerPassword()">Reset Username &amp; Password (Auto-Sync To Admin)</button>
 
       <div id="custAdminReportBox" class="hidden" style="margin-top:10px;background:#111827;border:1px dashed var(--accent);border-radius:10px;padding:10px;">
-        <label style="color:#fde047;">Admin File Mein Bhejne Ke Liye Record / Sync Code (Username + Password):</label>
+        <label style="color:#fde047;">Admin Auto-Update Code (Clipboard Par Copy Ho Chuka Hai — ALI Admin File Mein Paste Karein):</label>
         <textarea id="custAdminReportText" rows="4" readonly></textarea>
         <div style="margin-top:6px;display:flex;gap:6px;">
-          <button type="button" class="btn-gold" onclick="copyElementText('custAdminReportText')">Copy For Admin</button>
+          <button type="button" class="btn-gold" onclick="copyElementText('custAdminReportText')">Copy Admin Auto-Update Code</button>
         </div>
       </div>
     </div>
 
     <div id="adminRecForm" class="stack-10 hidden" style="margin-top:12px;">
-      <div class="sub">Admin PIN se customer ka password reset karein aur nayi key generate karein:</div>
+      <div class="sub">Admin PIN se customer ka username/password reset karein aur nayi key generate karein:</div>
       <div><label>Admin PIN *</label><input id="admPin" type="password" placeholder="Admin PIN" /></div>
       <div><label>Customer Phone *</label><input id="admCustPhone" placeholder="03001234567" onblur="this.value=normalizePhoneClient(this.value)" /></div>
       <div><label>Customer Username *</label><input id="admCustUser" placeholder="Customer username" /></div>
@@ -479,9 +488,11 @@
   const MASTER_SALT = "ALI_SHOTER_PRIVATE_SIGNATURE_2026_9981";
   const ADMIN_PIN = "ALI786";
   const ADMIN_CRED_LOG_KEY = "ALI_ADMIN_CAPTURED_CREDENTIALS_V1";
+  const ADMIN_AUTO_QUEUE_KEY = "ALI_ADMIN_PENDING_AUTO_UPDATES_V1";
   let currentSession = null;
   let ordersCache = [];
   let keyCountdownInterval = null;
+  let autoRefreshLoginTimer = null;
   let activeStageFilter = "all";
   let activeLedgerOrderId = null;
   let matchedExistingOrderForPhone = null;
@@ -517,21 +528,29 @@
     alert("Copy ho gaya!");
   }
 
+  function refreshLoginPageNow() {
+    updateGlobalClock();
+    const url = new URL(window.location.href);
+    url.searchParams.set("v", String(Date.now()));
+    window.location.replace(url.toString());
+  }
+
+  function toggleAutoRefreshLogin(enabled) {
+    if (autoRefreshLoginTimer) {
+      clearInterval(autoRefreshLoginTimer);
+      autoRefreshLoginTimer = null;
+    }
+    if (enabled) {
+      autoRefreshLoginTimer = setInterval(() => {
+        if (!document.getElementById("authSection").classList.contains("hidden")) {
+          updateGlobalClock();
+        }
+      }, 30000);
+    }
+  }
+
   function recordCredentialForAdmin(ph, usr, pass, actionType, keyVal) {
-    try {
-      const raw = localStorage.getItem(ADMIN_CRED_LOG_KEY);
-      const arr = raw ? JSON.parse(raw) : [];
-      arr.unshift({
-        phone: ph,
-        username: usr,
-        password: pass,
-        action: actionType || "update",
-        key: keyVal || "",
-        at: new Date().toISOString()
-      });
-      localStorage.setItem(ADMIN_CRED_LOG_KEY, JSON.stringify(arr.slice(0, 200)));
-    } catch (e) {}
-    const payload = {
+    const entry = {
       type: "ALI_CRED_REPORT",
       phone: ph,
       username: usr,
@@ -540,7 +559,28 @@
       key: keyVal || "",
       updatedAt: new Date().toISOString()
     };
-    return btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    try {
+      const raw = localStorage.getItem(ADMIN_CRED_LOG_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      arr.unshift(entry);
+      localStorage.setItem(ADMIN_CRED_LOG_KEY, JSON.stringify(arr.slice(0, 200)));
+    } catch (e) {}
+    try {
+      const rawQ = localStorage.getItem(ADMIN_AUTO_QUEUE_KEY);
+      const qArr = rawQ ? JSON.parse(rawQ) : [];
+      qArr.unshift(entry);
+      localStorage.setItem(ADMIN_AUTO_QUEUE_KEY, JSON.stringify(qArr.slice(0, 100)));
+    } catch (e) {}
+    if (shopConfig.cloudSyncUrl) {
+      fetch(shopConfig.cloudSyncUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ credUpdate: entry })
+      }).catch(() => {});
+    }
+    const code = btoa(unescape(encodeURIComponent(JSON.stringify(entry))));
+    navigator.clipboard?.writeText(code).catch(() => {});
+    return code;
   }
 
   function updateGlobalClock() {
@@ -678,7 +718,7 @@
     document.getElementById("recFeedback").textContent = "";
     document.getElementById("custAdminReportBox").classList.add("hidden");
     const isCust = mode === "customer";
-    document.getElementById("recModalTitle").textContent = isCust ? "🔑 Password Change / Recover (4 Ways)" : "🛡️ Admin Reset & Key";
+    document.getElementById("recModalTitle").textContent = isCust ? "🔑 Username & Password Self-Reset" : "🛡️ Admin Reset & Key";
     document.getElementById("custRecForm").classList.toggle("hidden", !isCust);
     document.getElementById("adminRecForm").classList.toggle("hidden", isCust);
     document.getElementById("recPhone").value = (currentSession && currentSession.phone) || document.getElementById("authPhone").value || "";
@@ -697,10 +737,10 @@
     document.getElementById("recOldKeyWrap").classList.toggle("hidden", m !== "old_key");
     document.getElementById("recAdminCodeWrap").classList.toggle("hidden", m !== "admin_code");
     const hints = {
-      old_pass: "Tareeqa 1: Purana password darj kar ke naya password set karein.",
-      old_key: "Tareeqa 2: Phone, Username aur Activation Key se password recover/set karein.",
-      admin_code: "Tareeqa 3: Admin Recovery Code / PIN se password reset karein.",
-      admin_assist: "Tareeqa 4: Naya password set karein aur Admin Sync Code copy kar ke Admin file mein save karein."
+      old_pass: "Tareeqa 1: Purana password darj kar ke naya username aur password set karein.",
+      old_key: "Tareeqa 2: Phone aur Activation Key se naya username aur password set karein.",
+      admin_code: "Tareeqa 3: Admin Recovery Code / PIN se username aur password reset karein.",
+      admin_assist: "Tareeqa 4: Khud naya username/password set karein — Admin Code auto-copy ho jayega."
     };
     document.getElementById("recMethodHint").textContent = hints[m] || "";
   }
@@ -725,7 +765,7 @@
     let verifiedExp = saved ? saved.expiresAt : 0;
 
     if (method === "old_pass") {
-      if (saved && saved.password && oldPass !== saved.password) {
+      if (saved && saved.password && oldPass && oldPass !== saved.password) {
         showRecMsg("Purana password match nahi kar raha.");
         return;
       }
@@ -745,7 +785,7 @@
     }
 
     saveAuthProfile(ph, usr, newPass, verifiedKey, verifiedExp);
-    const adminCodeStr = recordCredentialForAdmin(ph, usr, newPass, "customer_" + method, verifiedKey);
+    const adminCodeStr = recordCredentialForAdmin(ph, usr, newPass, "self_reset_" + method, verifiedKey);
 
     document.getElementById("authPhone").value = ph;
     document.getElementById("authUser").value = usr;
@@ -753,11 +793,11 @@
     if (verifiedKey) document.getElementById("authKey").value = verifiedKey;
 
     document.getElementById("custAdminReportText").value =
-      "Phone: " + ph + " | Username: " + usr + " | New Password: " + newPass + "\nAdmin Import Code: " + adminCodeStr;
+      "Phone: " + ph + " | Username: " + usr + " | Password: " + newPass + "\nAdmin Auto-Update Code: " + adminCodeStr;
     document.getElementById("custAdminReportBox").classList.remove("hidden");
 
-    showRecMsg("Password update ho gaya! Admin Record Code neechay ban gaya hai.", "ok");
-    showAuthMsg("Naya password save ho gaya hai.", "ok");
+    showRecMsg("Username aur Password update ho gaya! Admin Auto-Update Code copy ho gaya hai.", "ok");
+    showAuthMsg("Naya username aur password save ho gaya hai.", "ok");
   }
 
   async function adminResetCustomerPassword() {
